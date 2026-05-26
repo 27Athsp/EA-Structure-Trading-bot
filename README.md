@@ -15,7 +15,7 @@ A collection of MetaTrader Expert Advisors (EAs) built around market structure, 
 
 ---
 
-## EA 1 — AtharvA C.mq4
+## EA 1: AtharvA C.mq4
 
 **Strategy**: Monthly Trend + H1 Entry + W1 Exit (`MonthlyTrend_H1Entry_W1Exit`)  
 **Version**: 1.03 | **Platform**: MT4 (MQL4)
@@ -27,11 +27,11 @@ A multi-timeframe structural EA that only buys when the monthly trend is bullish
 ### Logic Flow
 
 ```
-Monthly (MN1) — Trend Filter
+Monthly (MN1): Trend Filter
        ↓
-H1 — Entry Signal (swing low retest)
+H1: Entry Signal (swing low retest)
        ↓
-W1 — Exit Signal (swing high confirmation)
+W1: Exit Signal (swing high confirmation)
 ```
 
 **1. Monthly Trend Determination (MN1)**
@@ -75,7 +75,7 @@ W1 — Exit Signal (swing high confirmation)
 
 ---
 
-## EA 2 — no supply.mq4
+## EA 2: no supply.mq4
 
 **Strategy**: No Supply / No Demand (NSND) Imbalance Reversal  
 **Version**: 1.00 | **Platform**: MT4 (MQL4)
@@ -105,10 +105,10 @@ Identifies candles exhibiting characteristics of "No Supply" (sellers absent —
 - Executes immediately at market on confirmation
 
 **3. Helper Functions**
-- `f_Bull_or_Bear()` — classifies candles as bullish or bearish
-- `f_Low_Volume()` — compares volume against prior 2 bars
-- `f_Pins()` — detects wick/pin characteristics indicating absorption
-- `ManageTrailingStop()` — updates SL on live positions if trailing is enabled
+- `f_Bull_or_Bear()`: classifies candles as bullish or bearish
+- `f_Low_Volume()`: compares volume against prior 2 bars
+- `f_Pins()`: detects wick/pin characteristics indicating absorption
+- `ManageTrailingStop()`: updates SL on live positions if trailing is enabled
 
 ### Key Parameters
 
@@ -132,7 +132,7 @@ Identifies candles exhibiting characteristics of "No Supply" (sellers absent —
 
 ---
 
-## EA 3 — ns_adv.mq4
+## EA 3: ns_adv.mq4
 
 **Strategy**: No Supply / No Demand (Advanced)  
 **Version**: 1.00 | **Platform**: MT4 (MQL4)
@@ -157,11 +157,11 @@ Identical to `no supply.mq4`:
 
 ### Key Parameters
 
-Same as `no supply.mq4` — refer to the table above.
+Same as `no supply.mq4`: refer to the table above.
 
 ---
 
-## EA 4 — session liq.mq5
+## EA 4: session liq.mq5
 
 **Strategy**: London/Tokyo Session Liquidity Sweep + M1 Break of Structure  
 **Version**: 1.13 | **Platform**: MT5 (MQL5)
@@ -182,34 +182,34 @@ M1 BOS Confirmation in Opposite Direction (within 30 bars)
 Trade Entry with Structured Exit (Breakeven → Partial → Full TP)
 ```
 
-**Phase 1 — Session Range Construction**
-- **London Session**: UTC 07:00–11:00 — tracks highest high and lowest low during window
-- **Tokyo Session**: UTC 00:00–06:00 — same tracking
+**Phase 1: Session Range Construction**
+- **London Session**: UTC 07:00–11:00, tracks highest high and lowest low during window
+- **Tokyo Session**: UTC 00:00–06:00, same tracking
 - **H1/H4 Reference Levels**: Optionally treats the prior H1 or H4 candle high/low as sweepable levels
 - Ranges freeze when the first closed bar appears after session end
 - All ranges reset at UTC midnight daily
 
-**Phase 2 — Sweep Detection (M5)**
+**Phase 2: Sweep Detection (M5)**
 - Monitors live M5 candles for excursions beyond frozen session levels
 - **Low sweep**: Price breaks below session low by at least `InpMinSweepDistancePoints` (default 20 pts)
 - **High sweep**: Price breaks above session high by at least the same minimum
 - Spread must be below `InpMaxSpreadPoints` (default 80 pts) for the signal to register
 - Optional multi-TF bias filter: H1/H4 structure must align with the sweep direction
 
-**Phase 3 — Break of Structure Confirmation (M1)**
+**Phase 3: Break of Structure Confirmation (M1)**
 - After a sweep registers, the EA scans M1 bars for a BOS of the nearest swing formed post-sweep
 - **Bullish BOS** (after low sweep): M1 close above the first confirmed swing high → BUY
 - **Bearish BOS** (after high sweep): M1 close below the first confirmed swing low → SELL
 - Swing confirmation uses a 3-bar pattern (bar[1] high/low must exceed bar[0] and bar[2])
 - If no BOS forms within `InpBosTimeoutBarsM1` (default 30) M1 bars, signal expires
 
-**Phase 4 — Trade Execution**
+**Phase 4: Trade Execution**
 - **BUY**: Entry at BOS close, SL at sweep low extreme, TP at session high
 - **SELL**: Entry at BOS close, SL at sweep high extreme, TP at session low
 - Position size calculated dynamically: `Risk % of balance ÷ (SL distance × point value)`
 - Only 1 open position allowed per symbol at any time
 
-**Phase 5 — Position Management**
+**Phase 5: Position Management**
 - **Breakeven**: SL moves to entry price once trade reaches `InpBreakEvenRR` × initial risk (default 2R)
 - **Partial Profit**: 50% of position closed at `InpPartialTakeProfitRR` × initial risk (default 3R)
 - Remaining 50% runs to full TP at the opposite session extreme
@@ -224,7 +224,7 @@ Trade Entry with Structured Exit (Breakeven → Partial → Full TP)
 | `InpEnableH1LevelSweep` | true | Also sweep prior H1 candle highs/lows |
 | `InpEnableH4LevelSweep` | true | Also sweep prior H4 candle highs/lows |
 | `InpMinSweepDistancePoints` | 20.0 | Minimum excursion beyond level to count as a sweep |
-| `InpMaxSpreadPoints` | 80.0 | Spread filter — no entry if spread exceeds this |
+| `InpMaxSpreadPoints` | 80.0 | Spread filter: no entry if spread exceeds this |
 | `InpBosTimeoutBarsM1` | 30 | M1 bars to wait for BOS before signal expires |
 | `InpEnableBosConfirmation` | true | Require M1 BOS before entry |
 | `InpEnableMultiTFBias` | true | Require H1/H4 structure alignment |
@@ -252,7 +252,7 @@ Trade Entry with Structured Exit (Breakeven → Partial → Full TP)
 - Built with the MQL5 `CTrade` library for modern order execution
 - Struct-based state machine for clean phase tracking
 - Auto-detects broker UTC offset or accepts manual input
-- UTC-based session windows — broker timezone agnostic
+- UTC-based session windows, broker timezone agnostic
 - Trading hours filter (configurable UTC window, default 00:00–21:00)
 
 ---
